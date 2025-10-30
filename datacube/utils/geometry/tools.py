@@ -350,14 +350,27 @@ def get_scale_at_point(pt, tr, r=None):
 
     Returns (sx, sy), where sx > 0, sy > 0
     """
-    pts0 = [(0, 0), (-1, 0), (0, -1), (1, 0), (0, 1)]
-    x0, y0 = pt
     if r is None:
-        XX = [(float(x+x0), float(y+y0)) for x, y in pts0]
-    else:
-        XX = [(float(x*r+x0), float(y*r+y0)) for x, y in pts0]
-    YY = tr(XX)
-    A = affine_from_pts(XX, YY)
+        r = 1
+    
+    # Create a small neighborhood of points around pt
+    # Use 5 points: center + 4 points offset by r in each direction
+    x0, y0 = pt
+    sample_pts = [
+        (x0, y0),           # center point
+        (x0 + r, y0),       # right
+        (x0 - r, y0),       # left
+        (x0, y0 + r),       # up
+        (x0, y0 - r)        # down
+    ]
+    
+    # Apply transform to get corresponding points
+    transformed_pts = tr(sample_pts)
+    
+    # Fit affine transform from sample points to transformed points
+    A = affine_from_pts(sample_pts, transformed_pts)
+    
+    # Extract scale components
     return get_scale_from_linear_transform(A)
 
 
